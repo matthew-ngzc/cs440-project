@@ -11,82 +11,97 @@ WHITESPACE_ALPHABET = [
     #"\u205F",  # medium math space  → base-4 digit 3
 ]
 
-
 # ---------------------------------------------------------
 # EMBEDDING FUNCTION
 # ---------------------------------------------------------
 def embed_innamark(cover_text: str, secret_message: bytes) -> str:
-    """
-    Embed a secret message into a cover text by replacing ASCII spaces
-    with Unicode whitespace characters according to the Innamark algorithm.
-    """
-
     base = len(WHITESPACE_ALPHABET)
-    spaces_per_byte = math.ceil(math.log2(256) / math.log2(base))  # should be 4 for base-4
+    spaces_per_byte = math.ceil(math.log2(256) / math.log2(base))
 
-    # Step 1: Convert bytes to Unicode spaces
+    # Step 1: Encode bytes into base-|A−| whitespace sequence
     encoded_spaces = []
     for byte_value in secret_message:
-        temp_value = byte_value
+        value = byte_value
         symbols_for_byte = []
         for _ in range(spaces_per_byte):
-            symbols_for_byte.append(WHITESPACE_ALPHABET[temp_value % base])
-            temp_value //= base
-        # Append least-significant-first (reverse for decoding)
+            remainder = value % base
+            value //= base
+            symbols_for_byte.append(WHITESPACE_ALPHABET[remainder])
         encoded_spaces.extend(symbols_for_byte)
 
-    # Insert φ separator at the start
-    encoded_spaces.insert(0, SEPARATOR_WHITESPACE)
+    # Step 2: Add separator and prepare full repeating sequence
+    full_encoded_stream = [SEPARATOR_WHITESPACE] + encoded_spaces
+    total_encoded_spaces = len(full_encoded_stream)
 
-    # Step 2: Replace spaces in the cover text one-for-one
     output_chars = []
-    encoded_index = 0
+    message_index = 0
 
     for char in cover_text:
         if char == " ":
-            if encoded_index < len(encoded_spaces):
-                output_chars.append(encoded_spaces[encoded_index])
-                encoded_index += 1
-            else:
-                output_chars.append(" ")
+            output_chars.append(full_encoded_stream[message_index])
+            message_index += 1
+            if message_index >= total_encoded_spaces:
+                # Restart sequence, begin new repetition
+                message_index = 0
         else:
             output_chars.append(char)
 
+    # ✅ Append the rest of the text after the loop (if any)
+    # (This ensures no truncation.)
     return "".join(output_chars)
 
 
 # ---------------------------------------------------------
 # EXTRACTION FUNCTION
 # ---------------------------------------------------------
-def extract_innamark(stego_text: str) -> bytes:
+def extract_innamark(stego_text: str, stop_at_next_separator: bool = True) -> bytes:
     """
-    Extract a hidden secret message from stego text produced by embed_innamark().
+    Extract and reconstruct the hidden secret message from text encoded
+    using embed_innamark().
+
+    Parameters
+    ----------
+    stego_text : str
+        The text containing hidden Unicode whitespace characters.
+    stop_at_next_separator : bool, optional
+        If True, extraction stops when the next φ (separator) is found.
+        If False, all repetitions are concatenated.
     """
 
     base = len(WHITESPACE_ALPHABET)
     spaces_per_byte = math.ceil(math.log2(256) / math.log2(base))
 
-    # Step 1: Collect all whitespace symbols after separator
+    # Step 1 – collect encoded whitespaces (after the first φ)
     encoded_symbols = []
-    separator_found = False
+    found_first_separator = False
 
-    for char in stego_text:
-        if char == SEPARATOR_WHITESPACE and not separator_found:
-            separator_found = True
-            continue
-        if char in WHITESPACE_ALPHABET and separator_found:
-            encoded_symbols.append(char)
+    for character in stego_text:
+        # Skip everything until the first φ (separator)
+        if character == SEPARATOR_WHITESPACE:
+            if not found_first_separator:
+                found_first_separator = True
+                continue
+            else:
+                # Found another φ separator → stop if flag is True
+                if stop_at_next_separator:
+                    break
+                else:
+                    continue
 
-    # Step 2: Decode every 4 symbols → 1 byte
+        # Record valid symbols only *after* first separator
+        if found_first_separator and character in WHITESPACE_ALPHABET:
+            encoded_symbols.append(character)
+
+    # Step 2 – convert every group of base-encoded symbols back into bytes
     recovered_bytes = bytearray()
     for i in range(0, len(encoded_symbols), spaces_per_byte):
         group = encoded_symbols[i:i + spaces_per_byte]
         if len(group) < spaces_per_byte:
-            break
+            break  # incomplete block at end
         byte_value = 0
         for power, symbol in enumerate(group):
-            digit = WHITESPACE_ALPHABET.index(symbol)
-            byte_value += digit * (base ** power)
+            digit_value = WHITESPACE_ALPHABET.index(symbol)
+            byte_value += digit_value * (base ** power)
         recovered_bytes.append(byte_value)
 
     return bytes(recovered_bytes)
