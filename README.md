@@ -8,10 +8,13 @@ This repository contains the resources for the CS440 Foundations of Cybersecurit
 
 
 The replacement technique essentially utilises the different types of whitespaces that look visually indistinguishable from the normal whitespace, so humans cannot detect them, to hide data in plain sight, not so much of it being inaccessible by others, but people not realising they even need to look.
+![alt text](image-4.png)
 
 Based on how many similar whitepaces there are, 1 will be used for a separator, and the rest used to represent numbers. For example if there are 5 similar white spaces, we will use base 4 encoding. 
+![alt text](image.png)
 
 Innamark can also support additional things like encryption, mode etc based on the flags, but that was not included in the PoC for simplicity. 
+![alt text](image-3.png)
 
 # Pros:
 - imperceptibility : the ability to avoid detection through various methods like jaro-winkler similarity, character count, caret navigation and file size. Of all, it only did not perform well for file size as the new characters take up more space than the original, however not exactly sure why this is the case since they should all be using the same type of character encoding
@@ -23,3 +26,6 @@ Innamark can also support additional things like encryption, mode etc based on t
 
 # Summary:
 Every method has its own pros and cons, it is always a tradeoff between capacity, imperceptibility and robustness. Choose the method that works best for your needs
+![alt text](image-1.png)
+
+Link to original github: https://github.com/FraunhoferISST/Innamark
