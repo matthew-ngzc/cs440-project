@@ -2,9 +2,9 @@
 
 This repository contains the resources for the CS440 Foundations of Cybersecurity project, on the research into whitespace replacement techniques.
 
-1. Innamark_A_Whitespace_Replacement_information-Hiding_Method.pdf : the original research paper on Innamark
-2. cs440 presentation.pdf : our presentation slides summarising the paper
-3. innamark.py : a proof of concept (PoC) on how the method works.
+1. ```Innamark_A_Whitespace_Replacement_information-Hiding_Method.pdf``` : the original research paper on Innamark
+2. ```cs440 presentation.pdf``` : our presentation slides summarising the paper
+3. ```innamark.py``` : a proof of concept (PoC) on how the method works.
 
 
 The replacement technique essentially utilises the different types of whitespaces that look visually indistinguishable from the normal whitespace, so humans cannot detect them, to hide data in plain sight, not so much of it being inaccessible by others, but people not realising they even need to look.
