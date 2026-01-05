@@ -15,7 +15,7 @@ Innamark can also support additional things like encryption, mode etc based on t
 
 # Pros:
 - imperceptibility : the ability to avoid detection through various methods like jaro-winkler similarity, character count, caret navigation and file size. Of all, it only did not perform well for file size as the new characters take up more space than the original, however not exactly sure why this is the case since they should all be using the same type of character encoding
-- robustness, measured through usage and modification, where the text had its medium changed
+- robustness: measured through usage and modification, where the text had its medium changed
 
 # Cons:
 - poor capacity : we are only replacing the whitespaces, so that is the capacity limit, furthermore we are using a smaller base to encode
